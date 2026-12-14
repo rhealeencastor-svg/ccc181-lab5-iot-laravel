@@ -1,0 +1,8 @@
+2026-12-15T00:44:05.334893
+I2C 0x76: chip ID 0x60 (BME280 expects 0x60)
+BME280 detected at 0x76 (SDA 21, SCL 22)
+Connecting to Wi-Fi...
+[374 ms] BME280 | Temperature: 30.29 C | Humidity: 71.78 % | USB only
+Wi-Fi connected
+NTP not ready; sending without optional recorded_at.
+Temperature: 30.30 C | Humidity: 71.90 % | HTTP status: -1

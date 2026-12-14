@@ -1,0 +1,436 @@
+{
+  "info": {
+    "name": "CCC181 Lab 5 | Simulated greenhouse",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Use a local environment variable deviceToken. Each run saves two simulated readings. Run in order with the board disconnected."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "deviceToken",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Save simulated reading SIM-LAB5-A",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/api/iot/readings",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "iot",
+            "readings"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{deviceToken}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"device_id\": \"SIM-LAB5-A\",\n  \"temperature\": 27.5,\n  \"humidity\": 65.25\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "const row = pm.response.json().data;",
+              "pm.test(\"Saved values match\", () => { pm.expect(row.device_id).to.eql(\"SIM-LAB5-A\"); pm.expect(Number(row.temperature)).to.eql(27.5); pm.expect(Number(row.humidity)).to.eql(65.25); });",
+              "pm.collectionVariables.set(\"id0\", row.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Save simulated reading SIM-LAB5-B",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/api/iot/readings",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "iot",
+            "readings"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{deviceToken}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"device_id\": \"SIM-LAB5-B\",\n  \"temperature\": 28.75,\n  \"humidity\": 68.5\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "const row = pm.response.json().data;",
+              "pm.test(\"Saved values match\", () => { pm.expect(row.device_id).to.eql(\"SIM-LAB5-B\"); pm.expect(Number(row.temperature)).to.eql(28.75); pm.expect(Number(row.humidity)).to.eql(68.5); });",
+              "pm.collectionVariables.set(\"id1\", row.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing token",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/api/iot/readings",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "iot",
+            "readings"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"device_id\": \"SIM-LAB5-A\",\n  \"temperature\": 27.5,\n  \"humidity\": 65.25\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+              "pm.test(\"Device rejected\", () => pm.expect(pm.response.json().message).to.eql(\"Unauthorized device.\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Incorrect token",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/api/iot/readings",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "iot",
+            "readings"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer invalid-demo"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"device_id\": \"SIM-LAB5-A\",\n  \"temperature\": 27.5,\n  \"humidity\": 65.25\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+              "pm.test(\"Device rejected\", () => pm.expect(pm.response.json().message).to.eql(\"Unauthorized device.\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Outside sensor limits",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/api/iot/readings",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "iot",
+            "readings"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{deviceToken}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"device_id\": \"SIM-LAB5-A\",\n  \"temperature\": 150,\n  \"humidity\": 120\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));",
+              "pm.test(\"Correct fields rejected\", () => pm.expect(pm.response.json().errors).to.have.keys([\"temperature\", \"humidity\"]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing humidity",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/api/iot/readings",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "iot",
+            "readings"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{deviceToken}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"device_id\": \"SIM-LAB5-A\",\n  \"temperature\": 24\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));",
+              "pm.test(\"Correct fields rejected\", () => pm.expect(pm.response.json().errors).to.have.keys([\"humidity\"]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Latest reading",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/iot/readings/latest",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "iot",
+            "readings",
+            "latest"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Latest ID matches second submission\", () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get(\"id1\"))));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reading history",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/iot/readings",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "iot",
+            "readings"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const rows = pm.response.json();",
+              "pm.test(\"Up to 20, newest first, rejected submissions absent\", () => { pm.expect(rows.length).to.be.at.most(20); pm.expect(rows.slice(0,2).map(r => r.id)).to.eql([\"id1\",\"id0\"].map(k => Number(pm.collectionVariables.get(k)))); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/iot-dashboard",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "iot-dashboard"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "text/html"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Both simulated devices and latest values shown\", () => { for (const value of [\"SIM-LAB5-A\", \"SIM-LAB5-B\", \"28.75\", \"68.50\"]) pm.expect(pm.response.text()).to.include(value); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

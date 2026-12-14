@@ -2,6 +2,10 @@
 
 A Smart Greenhouse Monitoring System for CCC181 Laboratory No. 5. An ESP32 sends temperature and humidity to a Laravel API. MySQL stores the readings, and a Blade dashboard shows the latest measurement and 20 recent readings.
 
+**[Start here on Windows](docs/WINDOWS.md)**
+
+[Technical report](docs/report/CCC181-Lab5-Report.pdf) · [Editable report](docs/report/CCC181-Lab5-Report.docx) · [Architecture](docs/report/CCC181-Lab5-Architecture.pdf)
+
 ## Programs
 
 - The repository root is the Laravel 12 application.
@@ -9,18 +13,13 @@ A Smart Greenhouse Monitoring System for CCC181 Laboratory No. 5. An ESP32 sends
 - `docs` contains the API guide, wiring, testing checklist, and integration notes.
 - `tests/Feature/SensorReadingTest.php` tests the API and dashboard using an isolated in-memory database.
 
-This is a new Lab 5 starter. It does not contain or certify your existing spices CRUD / Lab 4 application. See [integration notes](docs/INTEGRATION.md) before combining projects.
+This standalone Lab 5 project uses an ESP32-WROOM and a BME280. For the recorded demonstration, see [testing evidence](docs/TESTING.md) and [demo checklist](docs/DEMO.md).
 
 ## Run Laravel first
 
 Install PHP 8.2+ with MySQL and SQLite extensions, Composer, and MySQL (XAMPP is fine). No Node.js build is needed for this dashboard.
 
-1. Clone this repo and open its folder in VS Code:
-
-   ```bash
-   git clone https://github.com/rhealeencastor-svg/ccc181-lab5-iot-laravel.git
-   cd ccc181-lab5-iot-laravel
-   ```
+1. Clone the repository or extract the submitted source folder and open the folder containing `artisan` in VS Code.
 
 2. Install dependencies and prepare local configuration:
 
@@ -52,15 +51,17 @@ Install PlatformIO in VS Code. Open the `esp32` folder as a separate project.
 1. Copy `esp32/include/greenhouse_config.example.h` to `esp32/include/greenhouse_config.h`.
 2. Set your 2.4 GHz Wi-Fi name and password, computer LAN IP in `SERVER_URL`, and the matching Laravel device token. Use an identifier such as `ESP32-GREENHOUSE-01` with letters, digits, and hyphens.
 3. Select `esp32-wroom` for an ESP32-WROOM board or `esp32-s3` for an ESP32-S3-DevKitC-1. Build before uploading.
-4. Wire the DHT22 or DHT11 as shown in [the ESP32 guide](docs/ESP32.md). Set `DHT_TYPE` to match it.
-5. For the ESP32 connection, stop the localhost-only server and run:
+4. Wire the BME280 over I²C using [the board-specific wiring table](docs/ESP32.md). The sketch checks addresses 0x76 and 0x77.
+5. Keep the dashboard on localhost. On the original Mac, follow [the local restart steps](docs/TESTING.md). On a different computer with the database and localhost server running, use a second terminal at the project root. On a trusted private network, replace BOARD_IP with the board address printed in Serial Monitor and COMPUTER_IP with the Wi-Fi address used in SERVER_URL. In PowerShell run:
 
-   ```bash
-   php artisan serve --host=0.0.0.0 --port=8000
+   ```powershell
+   $env:LAB5_BOARD_IP="BOARD_IP"
+   $env:APP_DEBUG="false"
+   php -d display_errors=0 -S COMPUTER_IP:8000 -t public scripts/board-router.php
    ```
 
 6. Keep the computer and ESP32 on the same trusted Wi-Fi network. Upload, then open Serial Monitor at **115200 baud**. A saved reading returns **HTTP 201**.
-7. Refresh the dashboard to see the new reading. The sketch sends every 30 seconds.
+7. Refresh the dashboard to see the new reading. The sketch sends every 15 seconds.
 
 The firmware compiles with placeholder configuration, but intentionally does not connect until you add your local settings. If you do not have a sensor, set `USE_SIMULATED_READINGS` to `true`; Serial Monitor labels those readings as simulated. Do not present simulated values as real sensor evidence.
 
@@ -74,21 +75,6 @@ Tests cover valid readings, invalid data, authentication, empty configuration, t
 
 The GitHub Actions workflow runs the PHP tests and builds both ESP32 board targets. See the actual results in the **Actions** tab. The manual checklist and report are in [docs/TESTING.md](docs/TESTING.md).
 
-## Progress
+## Verification
 
-The Laravel API, sensor migration/model, dashboard, ESP32 firmware, configuration examples, and feature tests are implemented. Local PHP syntax and Composer configuration checks are recorded in the testing report. All 11 Laravel feature tests and both ESP32-WROOM/S3 firmware builds passed in [GitHub Actions run #2](https://github.com/rhealeencastor-svg/ccc181-lab5-iot-laravel/actions/runs/43903643194). No physical board has been uploaded or tested, and MySQL/Postman demonstrations and report screenshots remain to be collected.
-
-## Next steps
-
-1. Run Laravel and test valid, invalid, and unauthorized requests in Postman.
-2. Configure and upload one ESP32.
-3. Confirm HTTP 201, MySQL storage, and dashboard history.
-4. Record real results and screenshots for the laboratory report.
-
-## Group commits
-
-Pull before editing. In VS Code Source Control, review and stage your changes, write a short commit message, then push. Each member should use their own GitHub account. Saving a file does not create a commit.
-
-## Source
-
-Requirements follow the supplied *Laboratory No. 5 — Integration of ESP32 / IoT with Laravel Web Application* handout. The app skeleton/configuration follows [Laravel's official 12.x skeleton](https://github.com/laravel/laravel/tree/12.x), under the MIT license. The IoT implementation, dashboard, tests, documentation, and firmware were added for this repository.
+The physical WROOM board submitted BME280 readings to Laravel. See docs/TESTING.md for the measured results. To repeat the Postman collection, import postman/Lab5.postman_collection.json or install Newman locally with `npm install --no-save --package-lock=false newman@6.2.3` and run `node scripts/test-lab5.cjs`. Run the collection with the board disconnected to avoid interleaved submissions. The test adds two simulated records.

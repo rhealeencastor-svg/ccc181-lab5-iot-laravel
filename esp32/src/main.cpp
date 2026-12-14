@@ -1,7 +1,8 @@
 #include <Arduino.h>
 #include <WiFi.h>
 #include <HTTPClient.h>
-#include <DHT.h>
+#include <Wire.h>
+#include <Adafruit_BME280.h>
 #include <time.h>
 #include <math.h>
 
@@ -12,8 +13,34 @@
 #include "greenhouse_config.example.h"
 #endif
 
-DHT dht(DHT_PIN, DHT_TYPE);
-const unsigned long INTERVAL_MS = 30000;
+Adafruit_BME280 bme;
+uint8_t sensorAddress = 0;
+
+bool connectSensor() {
+    for (uint8_t address : {0x76, 0x77}) {
+        Wire.beginTransmission(address);
+        Wire.write(0xD0); // Chip identification register
+        const uint8_t status = Wire.endTransmission();
+        if (status != 0) {
+            Serial.printf("I2C 0x%02X: status %d (SDA %d=%d, SCL %d=%d)\n",
+                          address, status, SDA, digitalRead(SDA), SCL, digitalRead(SCL));
+            continue;
+        }
+        if (Wire.requestFrom(address, (uint8_t)1) != 1) continue;
+        const int chipId = Wire.read();
+        Serial.printf("I2C 0x%02X: chip ID 0x%02X (BME280 expects 0x60)\n", address, chipId);
+        if (chipId == 0x60 && bme.begin(address, &Wire)) {
+            sensorAddress = address;
+            Serial.printf("BME280 detected at 0x%02X (SDA %d, SCL %d)\n", address, SDA, SCL);
+            return true;
+        }
+    }
+    Serial.println("BME280 not detected. Check power, GND, SDA, SCL and sensor model.");
+    return false;
+}
+
+const unsigned long INTERVAL_MS = 15000UL;
+const unsigned long RECONNECT_MS = 30000UL;
 unsigned long lastReading = 0;
 unsigned long lastReconnect = 0;
 bool configured = false;
@@ -24,11 +51,6 @@ bool hasConfiguration() {
 }
 
 void sendReading() {
-    if (WiFi.status() != WL_CONNECTED) {
-        Serial.println("Wi-Fi disconnected; skipping reading.");
-        return;
-    }
-
     float temperature;
     float humidity;
     if (USE_SIMULATED_READINGS) {
@@ -36,12 +58,26 @@ void sendReading() {
         humidity = 65.0f + 5.0f * cosf(millis() / 60000.0f);
         Serial.println("SIMULATED reading (not a physical sensor measurement).");
     } else {
-        temperature = dht.readTemperature();
-        humidity = dht.readHumidity();
+        if (!sensorAddress && !connectSensor()) return;
+        Wire.beginTransmission(sensorAddress);
+        if (Wire.endTransmission() != 0) {
+            sensorAddress = 0;
+            Serial.println("BME280 disconnected. Skipping reading.");
+            return;
+        }
+        temperature = bme.readTemperature();
+        humidity = bme.readHumidity();
     }
 
     if (!isfinite(temperature) || !isfinite(humidity)) {
-        Serial.println("Sensor read failed. Check sensor type, DATA pin, power, and pull-up resistor.");
+        sensorAddress = 0;
+        Serial.println("Invalid BME280 reading. Skipping submission.");
+        return;
+    }
+
+    if (!configured || WiFi.status() != WL_CONNECTED) {
+        Serial.printf("[%lu ms] %s | Temperature: %.2f C | Humidity: %.2f %% | USB only\n",
+                      millis(), USE_SIMULATED_READINGS ? "SIMULATED" : "BME280", temperature, humidity);
         return;
     }
 
@@ -87,26 +123,32 @@ void sendReading() {
 
 void setup() {
     Serial.begin(115200);
-    dht.begin();
+    if (!USE_SIMULATED_READINGS) {
+        Wire.begin(SDA, SCL, 50000);
+        delay(50);
+        if (!connectSensor()) {
+            // Check for reversed jumpers once, then restore the documented pinout.
+            Wire.end();
+            Wire.begin(SCL, SDA, 100000);
+            for (uint8_t addr : {0x76, 0x77}) {
+                Wire.beginTransmission(addr);
+                if (Wire.endTransmission() == 0) {
+                    Serial.printf("I2C reversed pins responded at 0x%02X. Check SDA/SCL.\n", addr);
+                }
+            }
+            Wire.end();
+            Wire.begin(SDA, SCL, 50000);
+        }
+    }
     configured = hasConfiguration();
     if (!configured) {
-        Serial.println("Copy include/greenhouse_config.example.h to include/greenhouse_config.h and set Wi-Fi, server IP, and token.");
+        Serial.println("USB sensor test only. For Wi-Fi, copy include/greenhouse_config.example.h to include/greenhouse_config.h and set Wi-Fi, server IP, and token.");
         return;
     }
     WiFi.mode(WIFI_STA);
     WiFi.setAutoReconnect(true);
     WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
     Serial.println("Connecting to Wi-Fi...");
-    unsigned long started = millis();
-    while (WiFi.status() != WL_CONNECTED && millis() - started < 20000) {
-        delay(250);
-    }
-    if (WiFi.status() == WL_CONNECTED) {
-        Serial.print("ESP32 IP: ");
-        Serial.println(WiFi.localIP());
-    } else {
-        Serial.println("Connection pending; will retry automatically.");
-    }
     configTime(0, 0, "pool.ntp.org", "time.google.com");
     lastReading = millis() - INTERVAL_MS;
     lastReconnect = millis();
@@ -114,17 +156,26 @@ void setup() {
 
 void loop() {
     if (!configured) {
-        delay(250);
+        sendReading();
+        delay(3000);
         return;
     }
     unsigned long now = millis();
-    if (WiFi.status() != WL_CONNECTED && now - lastReconnect >= INTERVAL_MS) {
+    if (WiFi.status() != WL_CONNECTED && now - lastReconnect >= RECONNECT_MS) {
         lastReconnect = now;
         WiFi.disconnect();
         WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
         Serial.println("Retrying Wi-Fi...");
     }
-    if (now - lastReading >= INTERVAL_MS) {
+    static bool online = false;
+    bool connected = WiFi.status() == WL_CONNECTED;
+    if (connected && !online) {
+        Serial.print("ESP32 IP: ");
+        Serial.println(WiFi.localIP());
+        lastReading = now - INTERVAL_MS;
+    }
+    online = connected;
+    if (now - lastReading >= (connected && (sensorAddress || USE_SIMULATED_READINGS) ? INTERVAL_MS : 3000UL)) {
         lastReading = now;
         sendReading();
     }

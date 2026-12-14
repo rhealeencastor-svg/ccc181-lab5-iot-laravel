@@ -1,0 +1,15 @@
+PASS  Tests\Feature\SensorReadingTest
+  ✓ valid reading is saved with a utc timestamp                          0.19s
+  ✓ recorded at can be omitted                                           0.01s
+  ✓ missing and wrong tokens cannot save readings                        0.01s
+  ✓ unconfigured token fails closed                                      0.01s
+  ✓ missing fields are rejected without writing to database              0.01s
+  ✓ invalid values are rejected without writing to database              0.01s
+  ✓ boundary values are accepted                                         0.01s
+  ✓ latest returns 404 when empty and history returns an empty array     0.01s
+  ✓ history is limited to twenty and newest first                        0.01s
+  ✓ dashboard handles empty and populated data                           0.03s
+  ✓ dashboard escapes device identifiers                                 0.01s
+
+  Tests:    11 passed (69 assertions)
+  Duration: 0.36s

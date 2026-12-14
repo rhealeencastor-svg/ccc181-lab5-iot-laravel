@@ -17,3 +17,13 @@
 /esp32/include/config.h
 /esp32/include/greenhouse_config.h
 .DS_Store
+
+# Local device builds and exported credentials
+*.bin
+*.elf
+*.hex
+*.postman_environment.json
+**/greenhouse_config.h
+**/.env
+**/.env.*
+!/.env.example

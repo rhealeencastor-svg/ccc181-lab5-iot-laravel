@@ -1,0 +1,20 @@
+BME280 not detected. Check power, GND, SDA, SCL and sensor model.
+USB sensor test only. For Wi-Fi, copy include/greenhouse_config.example.h to include/greenhouse_config.h and set Wi-Fi, server IP, and token.
+BME280 not detected. Check power, GND, SDA, SCL and sensor model.
+BME280 not detected. Check power, GND, SDA, SCL and sensor model.
+I2C 0x76: status 5 (SDA 21=1, SCL 22=1)
+I2C 0x77: status 5 (SDA 21=1, SCL 22=1)
+BME280 not detected. Check power, GND, SDA, SCL and sensor model.
+USB sensor test only. For Wi-Fi, copy include/greenhouse_config.example.h to include/greenhouse_config.h and set Wi-Fi, server IP, and token.
+I2C 0x76: status 5 (SDA 21=1, SCL 22=1)
+I2C 0x77: status 5 (SDA 21=1, SCL 22=1)
+BME280 not detected. Check power, GND, SDA, SCL and sensor model.
+I2C 0x76: status 5 (SDA 21=1, SCL 22=1)
+I2C 0x77: status 5 (SDA 21=1, SCL 22=1)
+BME280 not detected. Check power, GND, SDA, SCL and sensor model.
+I2C 0x76: status 5 (SDA 21=1, SCL 22=1)
+I2C 0x77: status 5 (SDA 21=1, SCL 22=1)
+BME280 not detected. Check power, GND, SDA, SCL and sensor model.
+USB sensor test only. For Wi-Fi, copy include/greenhouse_config.example.h to include/greenhouse_config.h and set Wi-Fi, server IP, and token.
+I2C 0x76: status 5 (SDA 21=1, SCL 22=1)
+I2C 0x77: status 5 (SDA 21=1, SCL 22=1)

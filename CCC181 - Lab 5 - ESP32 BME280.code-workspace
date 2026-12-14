@@ -1,0 +1,8 @@
+{
+  "folders": [
+    { "name": "CCC181 - Lab 5 - ESP32 BME280", "path": "esp32" }
+  ],
+  "settings": {
+    "window.title": "${dirty}${activeEditorShort} - CCC181 - Lab 5 - ESP32 BME280"
+  }
+}

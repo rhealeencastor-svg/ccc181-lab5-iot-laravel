@@ -1,0 +1,24 @@
+Migration name .............................................. Batch / Status
+  2026_11_16_000001_create_sensor_readings_table ..................... [1] Ran
+
+
+  POST       api/iot/readings .............. Api\SensorReadingController@store
+  GET|HEAD   api/iot/readings .............. Api\SensorReadingController@index
+  GET|HEAD   api/iot/readings/latest ...... Api\SensorReadingController@latest
+  GET|HEAD   iot-dashboard ............ iot.dashboard › IotDashboardController
+
+                                                            Showing [4] routes
+
++----+---------------------+-------------+----------+---------------------+
+| id | device_id           | temperature | humidity | received_utc        |
++----+---------------------+-------------+----------+---------------------+
+|  1 | SIM-LAB5-A          |       27.50 |    65.25 | 2026-12-14 16:17:49 |
+|  2 | SIM-LAB5-B          |       28.75 |    68.50 | 2026-12-14 16:17:49 |
+|  3 | ESP32-GREENHOUSE-01 |       30.07 |    69.75 | 2026-12-14 16:46:23 |
+|  4 | ESP32-GREENHOUSE-01 |       29.97 |    70.08 | 2026-12-14 16:46:54 |
+|  5 | ESP32-GREENHOUSE-01 |       29.95 |    70.21 | 2026-12-14 16:47:24 |
+|  6 | ESP32-GREENHOUSE-01 |       29.93 |    70.21 | 2026-12-14 16:47:54 |
+|  7 | ESP32-GREENHOUSE-01 |       29.97 |    70.27 | 2026-12-14 16:48:24 |
+|  8 | ESP32-GREENHOUSE-01 |       29.96 |    70.47 | 2026-12-14 16:48:53 |
+|  9 | ESP32-GREENHOUSE-01 |       29.93 |    70.49 | 2026-12-14 16:49:23 |
++----+---------------------+-------------+----------+---------------------+

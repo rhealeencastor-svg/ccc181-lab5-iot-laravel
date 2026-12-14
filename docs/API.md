@@ -2,7 +2,7 @@
 
 ```mermaid
 flowchart TD
-    E["ESP32 + DHT sensor"] -->|"HTTP POST + bearer token"| L["Laravel API"]
+    E["ESP32 + BME280"] -->|"HTTP POST + bearer token"| L["Laravel API"]
     L -->|"Validate and save"| D["MySQL sensor_readings"]
     D -->|"Latest 20 readings"| B["Blade dashboard"]
 ```
@@ -62,7 +62,7 @@ Expected: **201 Created** with `message` and `data` containing `id`, `device_id`
 
 Invalid input returns **422** with `message` and field-specific `errors`. It does not create a row. Missing or incorrect tokens return **401** before validation. A blank server token also rejects submissions.
 
-The temperature range follows the handout's DHT22 example. For a DHT11, its physical operating range is narrower; set the correct sensor type and explain that difference in your demonstration.
+The BME280 firmware sends temperature and relative humidity. Pressure is outside the Lab 5 API.
 
 ## Read
 

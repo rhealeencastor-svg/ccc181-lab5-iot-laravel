@@ -46,11 +46,11 @@
         </div>
         <a class="refresh" href="{{ route('iot.dashboard') }}">Refresh readings</a>
     </header>
-    <section class="cards" aria-label="Latest reading">
+    <section data-reading="{{ $latest?->id }}" class="cards" aria-label="Latest reading">
         <article class="card">
             <h2>Temperature</h2>
             <div class="value">{{ $latest ? number_format($latest->temperature, 2) : '--' }} <small>°C</small></div>
-            <p class="hint">Latest sensor reading</p>
+            <p class="hint">{{ str_starts_with($latest?->device_id ?? '', 'SIM-') ? 'Simulated reading' : 'Latest sensor reading' }}</p>
         </article>
         <article class="card">
             <h2>Humidity</h2>
@@ -96,7 +96,31 @@
             </div>
         @endif
     </section>
-    <footer>ESP32 + Laravel + MySQL · Click Refresh readings to load new measurements.</footer>
+    <footer role="status">Checks for new readings every 15 seconds · SIM- devices are simulated.</footer>
 </main>
+<script>
+    const statusLine = document.querySelector('footer');
+    const normalStatus = statusLine.textContent;
+    async function refreshReadings() {
+        try {
+            const response = await fetch('/iot-dashboard', {
+                cache: 'no-store', signal: AbortSignal.timeout(4500)
+            });
+            if (!response.ok) throw new Error();
+            const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+            const cards = page.querySelector('.cards');
+            const history = page.querySelector('.history');
+            if (!cards || !history) throw new Error();
+            if (cards.dataset.reading !== document.querySelector('.cards').dataset.reading) {
+                document.querySelector('.cards').replaceWith(cards);
+                document.querySelector('.history').replaceWith(history);
+            }
+            statusLine.textContent = normalStatus;
+        } catch {
+            statusLine.textContent = 'Unable to refresh. Showing the last available readings. Retrying in 15 seconds.';
+        }
+    }
+    setInterval(refreshReadings, 15000);
+</script>
 </body>
 </html>
